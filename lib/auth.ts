@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -13,8 +14,20 @@ export async function isAdmin() {
 export async function requireAdmin() {
   if (!(await isAdmin())) redirect("/admin/login");
 }
+// القيم المنسوخة في لوحة الاستضافة تجي أحيانًا بمسافات أو علامات تنصيص
+const clean = (v: string | undefined) => (v ?? "").trim().replace(/^(["'])(.*)\1$/, "$2");
+const sha = (v: string) => createHash("sha256").update(v).digest();
+
+export const adminUsername = () => clean(process.env.ADMIN_USERNAME) || "admin";
+
 export async function checkPassword(password: string) {
   // كلمة المرور المغيّرة من اللوحة لها الأولوية على متغير البيئة
-  const hash = (await readSetting<string>("admin_password_hash", "")) || process.env.ADMIN_PASSWORD_HASH || "";
-  return hash ? bcrypt.compare(password, hash) : false;
+  const saved = await readSetting<string>("admin_password_hash", "");
+  if (saved) return bcrypt.compare(password, saved);
+  // المتغير يقبل الهاش، أو كلمة المرور نفسها لو انكتبت مباشرة
+  const env = clean(process.env.ADMIN_PASSWORD_HASH);
+  if (!env) return false;
+  const hash = env.replace(/\\\$/g, "$");
+  if (/^\$2[aby]\$\d{2}\$.{53}$/.test(hash)) return bcrypt.compare(password, hash);
+  return timingSafeEqual(sha(password), sha(env));
 }

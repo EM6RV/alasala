@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { z } from "zod";
-import { checkPassword, sessionVersion } from "@/lib/auth";
+import { adminUsername, checkPassword, sessionVersion } from "@/lib/auth";
 import { notify } from "@/lib/notify";
 import { blocked, clearHits, clientIp, fail, handleError, hit, sameOrigin } from "@/lib/security";
 import { COOKIE, MAX_AGE, makeToken } from "@/lib/session";
@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     const key = `login:${clientIp(req)}`;
     if (blocked(key, 5, WINDOW) || blocked("login:all", 60, WINDOW)) return fail("محاولات كثيرة، جرّب بعد ربع ساعة", 429);
     const { username, password } = schema.parse(await req.json());
-    const ok = (await checkPassword(password)) && username === (process.env.ADMIN_USERNAME || "admin");
+    const ok = (await checkPassword(password)) && username.trim() === adminUsername();
     if (!ok) {
       hit(key, WINDOW);
       hit("login:all", WINDOW);

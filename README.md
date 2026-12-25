@@ -31,7 +31,7 @@ npm run db:seed:demo
 | `TURSO_DATABASE_URL` | رابط قاعدة Turso (`libsql://...`) |
 | `TURSO_AUTH_TOKEN` | توكن القاعدة |
 | `ADMIN_USERNAME` | اسم مستخدم اللوحة |
-| `ADMIN_PASSWORD_HASH` | ناتج `npm run hash` (في Render بدون `\`) |
+| `ADMIN_PASSWORD_HASH` | ناتج `npm run hash` (في Render بدون `\`)، أو كلمة المرور نفسها |
 | `SESSION_SECRET` | نص عشوائي 32 حرف على الأقل |
 | `NEXT_PUBLIC_WHATSAPP` | `218917069131` |
 | `NEXT_PUBLIC_SITE_URL` | رابط الموقع النهائي |
