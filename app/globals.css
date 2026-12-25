@@ -48,12 +48,17 @@
   .shelf-scroll { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding-top: 18px; gap: 6px; align-items: flex-end; }
   .spine { flex: none; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; border-radius: 5px 5px 0 0; font-family: var(--font-head); font-weight: 700; font-size: 20px; scroll-snap-align: start; box-shadow: inset 6px 0 0 rgb(255 255 255 / 0.12), inset -6px 0 0 rgb(0 0 0 / 0.18); border-block: 0; transition: transform 0.2s; white-space: nowrap; }
   .spine:hover, .spine:focus-visible { transform: translateY(-14px); }
+  @media (max-width: 639px) {
+    .fan { height: 280px; }
+    .shelf-scroll { gap: 4px; padding-inline: 4px; justify-content: safe center; }
+    .spine { font-size: 18px; }
+  }
   .plank { height: 16px; background: var(--brown); border-radius: 3px; box-shadow: 0 8px 14px -6px rgb(43 20 10 / 0.5); }
 
   .lift { transition: transform 0.2s; }
   .lift:hover { transform: translateY(-5px); }
   .row-scroll { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
-  .row-scroll > * { flex: 0 0 78%; scroll-snap-align: start; }
+  .row-scroll > * { flex: 0 0 66%; scroll-snap-align: start; }
   @media (min-width: 640px) {
     .row-scroll { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
   }
@@ -66,7 +71,7 @@
   }
   @keyframes reveal { from { translate: 0 18px; } to { translate: 0 0; } }
 
-  .fan { position: relative; height: 290px; width: 100%; max-width: 420px; margin-inline: auto; }
+  .fan { position: relative; height: 270px; width: 100%; max-width: 400px; margin-inline: auto; }
   .fan > a { position: absolute; top: 50%; left: 50%; width: 36%; border-radius: 6px; overflow: hidden; }
   .fan img { display: block; width: 100%; aspect-ratio: 5 / 7; object-fit: cover; }
   .fan > a:nth-child(1) { transform: translate(-50%, -50%); width: 44%; z-index: 3; }

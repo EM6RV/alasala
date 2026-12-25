@@ -26,16 +26,16 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         </div>
       </header>
       <main className="min-h-[60vh]">{children}</main>
-      <footer className="mt-16 bg-brown-dark pt-10 pb-24 text-card sm:pb-10">
-        <div className="wrap grid gap-6 sm:grid-cols-3">
+      <footer className="bg-brown-dark pt-8 sm:mt-16 sm:pt-10 pb-24 text-card sm:pb-10">
+        <div className="wrap grid gap-4 text-center sm:grid-cols-3 sm:gap-6 sm:text-right">
           <div>
-            <img src={logo} alt={site.siteName} width={72} height={72} loading="lazy" className="h-18 w-18 rounded-full object-cover" />
+            <img src={logo} alt={site.siteName} width={72} height={72} loading="lazy" className="mx-auto h-18 w-18 rounded-full object-cover sm:mx-0" />
             <p className="mt-3 leading-7">{site.footerText}</p>
           </div>
-          <nav aria-label="روابط" className="flex flex-col">
-            {[...LINKS, ["/track", "تتبع طلبك"]].map(([href, label]) => <Link key={href} href={href} className="flex min-h-11 items-center">{label}</Link>)}
+          <nav aria-label="روابط" className="grid grid-cols-3 sm:flex sm:flex-col">
+            {[...LINKS, ["/track", "تتبع طلبك"]].map(([href, label]) => <Link key={href} href={href} className="flex min-h-11 items-center justify-center sm:justify-start">{label}</Link>)}
           </nav>
-          <div className="flex flex-col">
+          <div className="flex flex-col items-center sm:items-start">
             <a className="flex min-h-11 items-center" href={waLink(site.whatsapp)} target="_blank" rel="noopener">واتساب: <bdi dir="ltr" className="mr-1">{site.phoneDisplay}</bdi></a>
             {site.tiktok && <a className="flex min-h-11 items-center" href={`https://www.tiktok.com/@${site.tiktok}`} target="_blank" rel="noopener">تيك توك: <bdi dir="ltr" className="mr-1">@{site.tiktok}</bdi></a>}
             {site.instagram && <a className="flex min-h-11 items-center" href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noopener">انستغرام: <bdi dir="ltr" className="mr-1">@{site.instagram}</bdi></a>}

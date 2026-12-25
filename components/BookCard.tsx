@@ -5,8 +5,8 @@ import { AddButton, Price } from "./store";
 
 export function BookCard({ book }: { book: Book }) {
   return (
-    <article className="card lift flex flex-col p-3">
-      <Link href={`/book/${book.slug}`} className="plate relative grid place-items-center p-4">
+    <article className="card lift flex flex-col p-2 sm:p-3">
+      <Link href={`/book/${book.slug}`} className="plate relative grid place-items-center p-3 sm:p-4">
         <img src={imgSrc(book.cover_image_id, "/assets/logo.jpg")} alt={`غلاف ${book.title}`} width={200} height={280} loading="lazy" className="shadow-book aspect-[5/7] w-[68%] rounded object-cover" />
         <span className={`stamp absolute top-3 left-2 !rotate-6 ${book.stock > 0 ? "" : "stamp-out"}`}>{book.stock > 0 ? "متوفر" : "نفد"}</span>
       </Link>
@@ -15,7 +15,7 @@ export function BookCard({ book }: { book: Book }) {
         <p className="truncate text-sm">{book.author}</p>
         <p className="truncate text-sm text-rust">{book.category}</p>
       </div>
-      <div className="mt-3 flex items-center justify-between gap-2">
+      <div className="mt-2 flex flex-col items-stretch gap-1 text-center sm:mt-3 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
         <span className="font-head text-2xl font-bold text-brown"><Price value={book.price_usd} /></span>
         <AddButton id={book.id} stock={book.stock} slug={book.slug} />
       </div>
@@ -24,7 +24,7 @@ export function BookCard({ book }: { book: Book }) {
 }
 export const Grid = ({ books }: { books: Book[] }) =>
   books.length ? (
-    <div className="grid gap-4 sm:grid-cols-3">{books.map((b) => <BookCard key={b.id} book={b} />)}</div>
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">{books.map((b) => <BookCard key={b.id} book={b} />)}</div>
   ) : (
     <p className="card p-8 text-center">ما فيش كتب هنا لتوا، ارجعلنا قريب.</p>
   );
