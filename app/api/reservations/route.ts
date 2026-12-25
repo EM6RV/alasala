@@ -7,7 +7,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     if (body.website) return fail("طلب مرفوض");
     const input = zReservation.parse(body);
-    if (!rateLimit(`res:${clientIp(req)}`, 8)) return fail("محاولات كثيرة، حاول بعد شوية", 429);
+    if (!rateLimit(`res:${clientIp(req)}`, 30)) return fail("محاولات كثيرة، حاول بعد شوية", 429);
     return Response.json({ code: await createReservation(input) });
   } catch (e) {
     return handleError(e);

@@ -69,7 +69,7 @@ function BookForm({ book, categories, rate, onClose, onSaved }: { book: Book | n
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     const body = {
       title: f.title, author: f.author, publisher: f.publisher, synopsis: f.synopsis, category_id: f.category_id ? Number(f.category_id) : null,
-      price_usd: Number(price), cost_usd: Number(cost), stock: Number(f.stock), low_stock_at: Number(f.low_stock_at), cover_image_id: cover, images, visible: book?.visible ?? 1,
+      price_usd: Number(price), cost_usd: Number(cost), stock: Number(f.stock), low_stock_at: Number(f.low_stock_at), cover_image_id: cover, images, visible: book?.visible ?? 1, stock_was: book?.stock,
     };
     setBusy(true);
     const r = await act(() => api<{ alert: string | null }>(book ? `books/${book.id}` : "books", book ? "PUT" : "POST", body), "تم الحفظ");

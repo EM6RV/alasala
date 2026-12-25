@@ -40,7 +40,8 @@
   .card { background: #f9f0de; border: 1px solid #d2bb93; border-radius: 10px; }
   .stamp { display: inline-block; border: 2.5px double #8f2a1b; color: #8f2a1b; border-radius: 6px; padding: 0 10px; font-family: var(--font-head); font-weight: 700; transform: rotate(-6deg); background: #f9f0decc; }
   .stamp-out { border-color: #55483d; color: #55483d; }
-  .ruled { background-image: repeating-linear-gradient(to bottom, transparent 0 31px, #d2bb93 31px 32px); line-height: 32px; }
+  .ruled-bg { background-image: repeating-linear-gradient(to bottom, transparent 0 31px, #d2bb93 31px 32px); }
+  .ruled > * { height: 37px; line-height: 36px; border-bottom: 1px solid #d2bb93; }
   .plate { background: #efe0c0; border-radius: 8px; box-shadow: inset 0 0 0 1px #d2bb93; }
   .shadow-book { box-shadow: 0 14px 30px -8px rgb(43 20 10 / 0.55); }
   .hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; opacity: 0; }

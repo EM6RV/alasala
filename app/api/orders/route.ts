@@ -8,7 +8,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     if (body.website) return fail("طلب مرفوض"); // honeypot
     const input = zOrder.parse(body);
-    if (!rateLimit(`order:${clientIp(req)}`, 8) || !rateLimit(`order:${input.phone}`, 5)) return fail("طلبات كثيرة، حاول بعد شوية", 429);
+    if (!rateLimit(`order:${clientIp(req)}`, 30) || !rateLimit(`order:${input.phone}`, 5)) return fail("طلبات كثيرة، حاول بعد شوية", 429);
     const order = await createOrder(input);
     bust("catalog");
     return Response.json(order);

@@ -22,6 +22,7 @@ const zBook = z.object({
   cover_image_id: z.number().int().nullable(),
   images: z.array(z.number().int()).max(8).default([]),
   visible: z.number().int().min(0).max(1).default(1),
+  stock_was: z.number().int().min(0).optional(),
 });
 
 async function uniqueSlug(table: "asala_books" | "asala_categories", title: string) {
@@ -36,7 +37,8 @@ async function saveBook(id: number, b: z.infer<typeof zBook>) {
   const old = id ? await one<{ stock: number }>("SELECT stock FROM asala_books WHERE id=?", [id]) : undefined;
   if (id && !old) throw new HttpError("الكتاب غير موجود", 404);
   if (id)
-    await run(`UPDATE asala_books SET title=?,author=?,publisher=?,category_id=?,price_usd=?,cost_usd=?,stock=?,low_stock_at=?,synopsis=?,cover_image_id=?,visible=?,updated_at=? WHERE id=?`, [...cols, id]);
+    // نطبّق فرق المخزون فقط على القيمة الحالية
+    await run(`UPDATE asala_books SET title=?,author=?,publisher=?,category_id=?,price_usd=?,cost_usd=?,stock=MAX(0, stock + ? - ${b.stock_was === undefined ? "stock" : Number(b.stock_was)}),low_stock_at=?,synopsis=?,cover_image_id=?,visible=?,updated_at=? WHERE id=?`, [...cols, id]);
   else {
     const r = await run(`INSERT INTO asala_books(title,author,publisher,category_id,price_usd,cost_usd,stock,low_stock_at,synopsis,cover_image_id,visible,updated_at,created_at,slug)
       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, [...cols, now(), await uniqueSlug("asala_books", b.title)]);
@@ -85,13 +87,15 @@ export const catalogRoutes: Routes = {
   },
   "POST books/bulk-price": async ({ body }) => {
     const { ids, mode, value } = await body(z.object({ ids: z.array(z.number().int()).min(1, "حدد كتب أولًا"), mode: z.enum(["set", "add", "pct"]), value: z.number() }));
+    const changes: [number, number][] = [];
     for (const id of ids) {
       const b = await one<{ price_usd: number }>("SELECT price_usd FROM asala_books WHERE id=?", [id]);
       if (!b) continue;
       const price = round2(mode === "set" ? value : mode === "add" ? b.price_usd + value : b.price_usd * (1 + value / 100));
       if (price <= 0) throw new HttpError("السعر الناتج لازم يكون أكبر من صفر");
-      await run("UPDATE asala_books SET price_usd=?, updated_at=? WHERE id=?", [price, now(), id]);
+      changes.push([price, id]);
     }
+    for (const [price, id] of changes) await run("UPDATE asala_books SET price_usd=?, updated_at=? WHERE id=?", [price, now(), id]);
     await adminLog("bulk_price", `${ids.join(",")} ${mode} ${value}`);
     bust("catalog");
     return { ok: true };

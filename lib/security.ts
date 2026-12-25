@@ -4,7 +4,8 @@ const hits = (g.asalaHits ??= new Map());
 function recent(key: string, windowMs: number) {
   const t = Date.now();
   const list = (hits.get(key) ?? []).filter((x: number) => t - x < windowMs);
-  if (hits.size > 5000) hits.clear();
+  // تنظيف المفاتيح القديمة فقط، بدون تصفير حدود الباقيين
+  if (hits.size > 5000) for (const [k, v] of hits) if (!v.length || t - v[v.length - 1] > 3600_000) hits.delete(k);
   hits.set(key, list);
   return list;
 }

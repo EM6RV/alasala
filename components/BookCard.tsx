@@ -11,9 +11,9 @@ export function BookCard({ book }: { book: Book }) {
         <span className={`stamp absolute top-3 left-2 !rotate-6 ${book.stock > 0 ? "" : "stamp-out"}`}>{book.stock > 0 ? "متوفر" : "نفد"}</span>
       </Link>
       <div className="ruled mt-2 flex-1">
-        <h3 className="truncate text-lg font-bold !leading-8"><Link href={`/book/${book.slug}`}>{book.title}</Link></h3>
-        <p className="truncate text-sm">{book.author}</p>
-        <p className="truncate text-sm text-rust">{book.category}</p>
+        <h3 className="line-clamp-2 !h-[73px] text-lg font-bold !leading-9 sm:line-clamp-1 sm:!h-[37px]"><Link href={`/book/${book.slug}`}>{book.title}</Link></h3>
+        <p className="truncate text-sm !leading-9">{book.author}</p>
+        <p className="truncate text-sm !leading-9 text-rust">{book.category}</p>
       </div>
       <div className="mt-2 flex flex-col items-stretch gap-1 text-center sm:mt-3 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
         <span className="font-head text-2xl font-bold text-brown"><Price value={book.price_usd} /></span>

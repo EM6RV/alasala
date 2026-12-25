@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Icon } from "../icons";
 
 export async function api<T = unknown>(url: string, method = "GET", body?: unknown): Promise<T> {
@@ -40,8 +40,10 @@ export function useAction() {
 export function useData<T>(url: string) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState("");
+  const latest = useRef(0);
   const reload = useCallback(async () => {
-    try { setData(await api<T>(url)); setError(""); } catch (e) { setError((e as Error).message); }
+    const n = ++latest.current;
+    try { const d = await api<T>(url); if (n === latest.current) { setData(d); setError(""); } } catch (e) { if (n === latest.current) setError((e as Error).message); }
   }, [url]);
   useEffect(() => { reload(); }, [reload]);
   return { data, error, reload };

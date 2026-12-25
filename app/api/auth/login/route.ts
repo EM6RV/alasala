@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   try {
     if (!sameOrigin(req)) return fail("طلب مرفوض", 403);
     const key = `login:${clientIp(req)}`;
-    if (blocked(key, 5, WINDOW) || blocked("login:all", 60, WINDOW)) return fail("محاولات كثيرة، جرّب بعد ربع ساعة", 429);
+    if (blocked(key, 5, WINDOW) || blocked("login:all", 200, WINDOW)) return fail("محاولات كثيرة، جرّب بعد ربع ساعة", 429);
     const { username, password } = schema.parse(await req.json());
     const ok = (await checkPassword(password)) && username.trim() === adminUsername();
     if (!ok) {

@@ -6,7 +6,7 @@ export function Gallery({ title, images, inStock, others }: { title: string; ima
   const [i, setI] = useState(0);
   return (
     <div>
-      <div className="plate ruled relative grid place-items-center p-8">
+      <div className="plate ruled-bg relative grid place-items-center p-8">
         <img src={images[i]} alt={`غلاف ${title}`} width={320} height={448} className="shadow-book aspect-[5/7] w-[68%] max-w-xs rounded object-cover" />
         <span className={`stamp absolute top-4 left-4 !rotate-6 text-xl ${inStock ? "" : "stamp-out"}`}>{inStock ? "متوفر" : "نفد"}</span>
       </div>

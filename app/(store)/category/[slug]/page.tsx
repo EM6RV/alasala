@@ -1,3 +1,4 @@
+import { safeDecode } from "@/lib/util";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Grid } from "@/components/BookCard";
@@ -6,7 +7,7 @@ import { booksIn, getBooks, getCategories } from "@/lib/data";
 
 type P = { params: Promise<{ slug: string }> };
 const find = async ({ params }: P) => {
-  const slug = decodeURIComponent((await params).slug);
+  const slug = safeDecode((await params).slug);
   return (await getCategories()).find((c) => c.slug === slug);
 };
 export async function generateMetadata(p: P): Promise<Metadata> {

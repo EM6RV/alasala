@@ -1,3 +1,4 @@
+import { safeDecode } from "@/lib/util";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,7 +12,7 @@ import { toLyd } from "@/lib/money";
 import { siteUrl } from "@/lib/site-url";
 
 type P = { params: Promise<{ slug: string }> };
-const load = async ({ params }: P) => getBook(decodeURIComponent((await params).slug));
+const load = async ({ params }: P) => getBook(safeDecode((await params).slug));
 
 export async function generateMetadata(p: P): Promise<Metadata> {
   const b = await load(p);

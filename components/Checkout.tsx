@@ -33,6 +33,10 @@ export function Checkout({ zones, whatsapp }: { zones: { city: string; price: nu
     try {
       const q = await post<Quote>("/api/quote", { items: cart, city, code: useCode });
       setQuote(q);
+      setError("");
+      // كتاب انحذف أو انخفى: نشيله من السلة حتى ما يتعطلش الطلب
+      for (const item of cart) if (!q.lines.some((l) => l.id === item.id)) setQty(item.id, 0);
+      if (useCode && !q.code) { setCode(""); setCodeMsg({ ok: false, text: "الكود غير صحيح أو منتهي" }); }
       return q;
     } catch (e) { setError((e as Error).message); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -79,6 +83,13 @@ export function Checkout({ zones, whatsapp }: { zones: { city: string; price: nu
           <Link href="/track" className="btn btn-line">تتبع طلبك</Link>
           <Link href="/" className="btn">الرجوع للرئيسية</Link>
         </div>
+      </div>
+    );
+  if (ready && cart.length > 0 && !quote && error)
+    return (
+      <div className="card mx-auto mt-6 max-w-lg p-8 text-center">
+        <p role="alert" className="mb-4 font-semibold text-stamp">{error}</p>
+        <button className="btn btn-brown" onClick={() => refresh(code)}>حاول مرة ثانية</button>
       </div>
     );
   if (!ready || (cart.length > 0 && !quote)) return <p className="py-20 text-center">لحظة...</p>;
