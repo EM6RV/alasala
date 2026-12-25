@@ -8,6 +8,7 @@ import { imgSrc } from "@/lib/content";
 import { getBook, getBookImages, getBooks } from "@/lib/data";
 import { getRate, getSite } from "@/lib/settings";
 import { toLyd } from "@/lib/money";
+import { siteUrl } from "@/lib/site-url";
 
 type P = { params: Promise<{ slug: string }> };
 const load = async ({ params }: P) => getBook(decodeURIComponent((await params).slug));
@@ -26,7 +27,7 @@ export default async function BookPage(p: P) {
   const others = [...books.filter((x) => x.id !== b.id)].sort((x, y) => Number(y.category_id === b.category_id) - Number(x.category_id === b.category_id)).slice(0, 3);
   const cover = imgSrc(b.cover_image_id, "/assets/logo.jpg");
   const jsonLd = {
-    "@context": "https://schema.org", "@type": "Product", name: b.title, image: [new URL(cover, process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").href],
+    "@context": "https://schema.org", "@type": "Product", name: b.title, image: [new URL(cover, siteUrl()).href],
     description: b.synopsis, brand: { "@type": "Brand", name: b.publisher || site.siteName },
     offers: { "@type": "Offer", priceCurrency: "LYD", price: toLyd(b.price_usd, rate), availability: `https://schema.org/${b.stock > 0 ? "InStock" : "OutOfStock"}` },
   };

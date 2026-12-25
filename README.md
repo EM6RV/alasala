@@ -42,7 +42,7 @@ npm run db:seed:demo
 - Build: `npm install && npm run build`
 - Start: `npm run start`
 - أضف المتغيرات أعلاه.
-- شغّل مرة وحدة من جهازك (و`.env.local` فيه بيانات Turso): `npm run db:migrate` ثم `npm run db:seed`.
+- الجداول وبيانات البداية تنشأ لوحدها عند أول تشغيل (`npm run start`).
 - رابط الـ keep-alive: `/api/health` (ما يلمس القاعدة).
 
 كل الجداول تبدا بـ `asala_` لأن القاعدة مشتركة.

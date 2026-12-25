@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { fontClasses } from "@/lib/fonts";
 import { getSite } from "@/lib/settings";
 import { imgSrc } from "@/lib/content";
+import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSite();
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+    metadataBase: siteUrl(),
     title: { default: site.seoTitle, template: `%s — ${site.siteName}` },
     description: site.seoDescription,
     icons: { icon: imgSrc(site.logoImage, "/assets/logo.jpg") },

@@ -15,6 +15,8 @@ const BOOKS = [ // slug, title, author, publisher, stock, cover
 ] as const;
 
 async function main() {
+  // البذر مرة وحدة فقط، حتى ما ترجعش أشياء عدّلها المدير عند كل تشغيل
+  if (await one("SELECT 1 x FROM asala_settings WHERE key='seeded'")) return console.log("بيانات البداية موجودة من قبل");
   for (const [i, c] of CATS.entries())
     await run("INSERT OR IGNORE INTO asala_categories(name,slug,color,fg,height,width,sort) VALUES(?,?,?,?,?,?,?)", [...c, i + 1]);
   await run("INSERT OR IGNORE INTO asala_settings(key,value) VALUES('usd_rate','6')");
@@ -34,6 +36,7 @@ async function main() {
       ["مسابقة القرّاء على انستغرام — ليبيا وتونس", "", "[كتب هدية]", "ليبيا، تونس"]);
   for (const city of ["بنغازي", "طرابلس", "مصراتة", "سبها", "البيضاء", "أخرى"])
     await run("INSERT OR IGNORE INTO asala_shipping_zones(city,price) VALUES(?,NULL)", [city]);
+  await run("INSERT OR IGNORE INTO asala_settings(key,value) VALUES('seeded','true')");
   console.log("تمت إضافة بيانات البداية");
 }
 main().catch((e) => { console.error(e); process.exit(1); });
