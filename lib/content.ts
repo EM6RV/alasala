@@ -1,0 +1,40 @@
+// كل نصوص وصور الموقع القابلة للتعديل من لوحة التحكم
+export const DEFAULT_SITE = {
+  announcement: "الدفع عند الاستلام في ليبيا — نعيد للكتاب مجده",
+  siteName: "مكتبة الأصالة",
+  heroTitle: "مكتبة الأصالة",
+  heroText: "نعيد للكتاب مجده ونقربه من قلب كل قارئ",
+  heroCta: "تصفّح الروايات",
+  heroCta2: "مسابقة القرّاء",
+  shelfTitle: "اختار القسم اللي يشبهك",
+  booksTitle: "متوفر الآن",
+  contestKicker: "مسابقة القرّاء",
+  aboutTitle: "من نحن",
+  aboutText: "مكتبة تبيع روايات الرعب والفانتازيا والخيال في ليبيا، وتعمل مسابقات قرّاء على انستغرام لليبيا وتونس.",
+  slogan: "نعيد للكتاب مجده ونقربه من قلب كل قارئ",
+  footerText: "مكتبة الأصالة — روايات توصلك لين باب الحوش.",
+  whatsapp: "",
+  phoneDisplay: "0917069131",
+  tiktok: "alasala_library_25",
+  instagram: "",
+  facebook: "",
+  seoTitle: "مكتبة الأصالة — روايات رعب وفانتازيا في ليبيا",
+  seoDescription: "متجر مكتبة الأصالة: روايات رعب وفانتازيا وخيال، دفع عند الاستلام في ليبيا، ومسابقات قرّاء.",
+  brown: "#5E2B0C",
+  brownDark: "#3A1807",
+  cream: "#F4E8D3",
+  gold: "#E0A94A",
+  headingFont: "ruqaa",
+  bodyFont: "plex",
+  logoImage: "",
+  booksImage: "",
+  cornerTl: "",
+  cornerBr: "",
+  hero1: "",
+  hero2: "",
+  hero3: "",
+};
+export type Site = typeof DEFAULT_SITE;
+export const HEADING_FONTS: Record<string, string> = { ruqaa: "Aref Ruqaa", amiri: "Amiri", reem: "Reem Kufi" };
+export const BODY_FONTS: Record<string, string> = { plex: "IBM Plex Sans Arabic", cairo: "Cairo", tajawal: "Tajawal" };
+export const imgSrc = (id: string | number | null | undefined, fallback: string) => (id ? `/api/img/${id}` : fallback);
