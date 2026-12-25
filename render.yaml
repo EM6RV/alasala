@@ -3,7 +3,7 @@ services:
     name: alasala-library
     runtime: node
     plan: free
-    branch: main
+    branch: claude/gracious-heisenberg-o2j9d6
     buildCommand: npm install && npm run build
     startCommand: npm run start
     healthCheckPath: /api/health
