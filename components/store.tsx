@@ -89,10 +89,10 @@ export function CartLink() {
   );
 }
 
-export function AddButton({ id, stock, slug }: { id: number; stock: number; slug: string }) {
+export function AddButton({ id, available, slug }: { id: number; available: boolean; slug: string }) {
   const { add } = useStore();
   const [done, setDone] = useState(false);
-  if (stock <= 0) return <Link href={`/book/${slug}#reserve`} className="btn btn-stamp">احجز</Link>;
+  if (!available) return <Link href={`/book/${slug}#reserve`} className="btn btn-stamp">احجز</Link>;
   return (
     <button className="btn btn-brown" onClick={() => { add(id); setDone(true); setTimeout(() => setDone(false), 1500); }}>
       <span aria-live="polite">{done ? "تمت الإضافة" : "أضف للسلة"}</span>

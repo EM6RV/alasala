@@ -72,7 +72,7 @@ export const catalogRoutes: Routes = {
   },
   "GET books": async () => ({
     books: await all(`SELECT b.*, c.name category,
-      (SELECT COUNT(*) FROM asala_reservations r WHERE r.book_id=b.id AND r.status!='converted') reservations,
+      (SELECT COUNT(*) FROM asala_reservations r WHERE r.book_id=b.id AND r.status NOT IN ('converted','declined')) reservations,
       (SELECT group_concat(image_id) FROM (SELECT image_id FROM asala_book_images WHERE book_id=b.id ORDER BY sort)) images
       FROM asala_books b LEFT JOIN asala_categories c ON c.id=b.category_id ORDER BY b.id DESC`),
     categories: await all("SELECT id,name FROM asala_categories WHERE slug NOT IN ('new','popular') ORDER BY sort"),

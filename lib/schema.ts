@@ -1,3 +1,8 @@
+// أعمدة انضافت بعد أول نشر
+export const COLUMNS: [table: string, column: string, type: string][] = [
+  ["asala_reservations", "book_title", "TEXT"],
+  ["asala_reservations", "discount_code", "TEXT"],
+];
 export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS asala_categories(id INTEGER PRIMARY KEY, name TEXT NOT NULL, slug TEXT UNIQUE NOT NULL, color TEXT, fg TEXT, height INT, width INT, sort INT DEFAULT 0, visible INT DEFAULT 1)`,
   `CREATE TABLE IF NOT EXISTS asala_books(id INTEGER PRIMARY KEY, slug TEXT UNIQUE NOT NULL, title TEXT NOT NULL, author TEXT, publisher TEXT, category_id INT, synopsis TEXT,
@@ -16,7 +21,7 @@ export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS asala_shipping_zones(id INTEGER PRIMARY KEY, city TEXT UNIQUE, price REAL, active INT DEFAULT 1)`,
   `CREATE TABLE IF NOT EXISTS asala_settings(key TEXT PRIMARY KEY, value TEXT)`,
   `CREATE TABLE IF NOT EXISTS asala_rate_history(id INTEGER PRIMARY KEY, rate REAL, created_at TEXT)`,
-  `CREATE TABLE IF NOT EXISTS asala_reservations(id INTEGER PRIMARY KEY, code TEXT UNIQUE, book_id INT, name TEXT, phone TEXT, city TEXT, qty INT DEFAULT 1, status TEXT DEFAULT 'waiting', created_at TEXT, notified_at TEXT, order_id INT)`,
+  `CREATE TABLE IF NOT EXISTS asala_reservations(id INTEGER PRIMARY KEY, code TEXT UNIQUE, book_id INT, name TEXT, phone TEXT, city TEXT, qty INT DEFAULT 1, status TEXT DEFAULT 'waiting', created_at TEXT, notified_at TEXT, order_id INT, book_title TEXT, discount_code TEXT)`,
   `CREATE TABLE IF NOT EXISTS asala_discount_codes(id INTEGER PRIMARY KEY, code TEXT UNIQUE, kind TEXT, value REAL, max_uses INT, used INT DEFAULT 0, expires_at TEXT, active INT DEFAULT 1, created_at TEXT)`,
   `CREATE TABLE IF NOT EXISTS asala_discount_uses(id INTEGER PRIMARY KEY, code_id INT, order_id INT, amount_lyd REAL, created_at TEXT)`,
   `CREATE TABLE IF NOT EXISTS asala_visits(id INTEGER PRIMARY KEY, day TEXT, source TEXT, count INT, UNIQUE(day, source))`,

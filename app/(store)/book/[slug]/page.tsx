@@ -6,7 +6,7 @@ import { BookCard } from "@/components/BookCard";
 import { BuyBox } from "@/components/BuyBox";
 import { Gallery } from "@/components/Gallery";
 import { imgSrc } from "@/lib/content";
-import { getBook, getBookImages, getBooks } from "@/lib/data";
+import { getBook, getBookImages, getBooks, getCities } from "@/lib/data";
 import { getRate, getSite } from "@/lib/settings";
 import { toLyd } from "@/lib/money";
 import { siteUrl } from "@/lib/site-url";
@@ -42,7 +42,7 @@ export default async function BookPage(p: P) {
           <p className="font-semibold text-rust">{b.category}</p>
           <h1 className="text-4xl font-bold text-brown lg:text-[58px]">{b.title}</h1>
           <p className="text-lg">{b.author}</p>
-          <BuyBox book={{ id: b.id, title: b.title, price_usd: b.price_usd, stock: b.stock }} whatsapp={site.whatsapp} />
+          <BuyBox book={{ id: b.id, title: b.title, price_usd: b.price_usd, max: Math.max(0, Math.min(9, b.stock)) }} whatsapp={site.whatsapp} cities={await getCities()} />
           <p className="mt-6 whitespace-pre-line leading-8">{b.synopsis}</p>
           <section aria-label="بطاقة استعارة" className="card mt-6 p-5">
             <h2 className="text-xl font-bold text-brown">بطاقة استعارة</h2>

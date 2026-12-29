@@ -4,7 +4,7 @@ import { imgSrc } from "@/lib/content";
 import { getRate, getSite } from "@/lib/settings";
 import { waLink } from "@/lib/util";
 
-const LINKS = [["/", "الرئيسية"], ["/#shelf", "الأقسام"], ["/books", "الروايات"], ["/contest", "مسابقة القرّاء"], ["/#about", "من نحن"]];
+const LINKS = [["/", "الرئيسية"], ["/#shelf", "الأقسام"], ["/books", "الروايات"], ["/request", "احجز كتاب"], ["/contest", "مسابقة القرّاء"], ["/#about", "من نحن"]];
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const [site, rate] = await Promise.all([getSite(), getRate()]);

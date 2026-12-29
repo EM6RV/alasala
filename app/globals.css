@@ -99,7 +99,7 @@
   .badge-preparing { border-color: #8f4210; color: #8f4210; }
   .badge-shipping, .badge-notified { border-color: #3a1807; color: #3a1807; border-style: dashed; }
   .badge-delivered, .badge-converted { background: #3a1807; color: #fbf4e4; }
-  .badge-cancelled { color: #8f2a1b; border-color: #8f2a1b; text-decoration: line-through; }
+  .badge-cancelled, .badge-declined { color: #8f2a1b; border-color: #8f2a1b; text-decoration: line-through; }
 
   .rtable { width: 100%; border-collapse: collapse; font-size: 15px; }
   .rtable th { text-align: start; font-weight: 600; padding: 8px; border-bottom: 2px solid #dcc7a0; white-space: nowrap; }

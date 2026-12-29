@@ -12,5 +12,5 @@ export const fmtDateTime = (iso?: string | null) =>
   iso ? new Intl.DateTimeFormat("ar-LY-u-nu-latn", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Tripoli" }).format(new Date(iso)) : "—";
 export const STATUS: Record<string, string> = { new: "جديد", preparing: "قيد التجهيز", shipping: "في الطريق", delivered: "تم التسليم", cancelled: "ملغي" };
 export const NEXT_STATUS: Record<string, string | undefined> = { new: "preparing", preparing: "shipping", shipping: "delivered" };
-export const RES_STATUS: Record<string, string> = { waiting: "بانتظار التوفر", notified: "تم إبلاغ العميل", converted: "تحوّل لطلب" };
+export const RES_STATUS: Record<string, string> = { waiting: "بانتظار التوفر", notified: "تم إبلاغ العميل", converted: "تحوّل لطلب", declined: "اعتذرنا" };
 export const SOURCES: Record<string, string> = { tiktok: "تيك توك", instagram: "انستغرام", whatsapp: "واتساب", direct: "مباشر", other: "أخرى" };

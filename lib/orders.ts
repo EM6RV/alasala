@@ -65,11 +65,17 @@ async function nextCode(t: Tx) {
   return String(r!.n);
 }
 
-export async function createOrderIn(t: Tx, input: OrderInput) {
+export async function createOrderIn(t: Tx, input: OrderInput, opts: { shipping?: number } = {}) {
   const q = await priceCart(t, input.items, input.city, input.code);
+  // سعر توصيل اتفق عليه المدير مع الزبون
+  if (opts.shipping !== undefined) {
+    q.total = round2(q.total - q.shipping + opts.shipping);
+    q.shipping = opts.shipping;
+    q.shippingKnown = true;
+  }
   if (!q.cityOk) throw new HttpError("المدينة غير متاحة للتوصيل");
   if (q.lines.length !== new Set(input.items.map((i) => i.id)).size) throw new HttpError("فيه كتاب في السلة ما عاد متوفر، حدّث السلة");
-  for (const l of q.lines) if (l.stock < l.qty) throw new HttpError(l.stock ? `المتوفر من «${l.title}» ${l.stock} بس` : `«${l.title}» نفد`, 409);
+  for (const l of q.lines) if (l.stock < l.qty) throw new HttpError(l.stock > 0 ? `الكمية المطلوبة من «${l.title}» غير متوفرة، نقّصها` : `«${l.title}» نفد`, 409);
   if (input.code && !q.code) throw new HttpError("الكود غير صحيح أو منتهي");
   const code = await nextCode(t);
   const at = now();
@@ -122,18 +128,27 @@ export const zReservation = z.object({
   name: z.string().trim().min(2, "اكتب اسمك").max(80),
   phone: zPhone,
   city: z.string().trim().max(60).default(""),
-  book_id: z.number().int().positive(),
+  book_id: z.number().int().positive().optional(),
+  book_title: z.string().trim().max(200).default(""),
   qty: z.number().int().min(1).max(9).default(1),
+  discount_code: z.string().trim().toUpperCase().max(30).default(""),
 });
 export function createReservation(r: z.infer<typeof zReservation>) {
   return tx(async (t) => {
-    const b = await t.one<{ title: string; stock: number }>("SELECT title,stock FROM asala_books WHERE id=? AND visible=1", [r.book_id]);
-    if (!b) throw new HttpError("الكتاب غير موجود", 404);
-    if (b.stock > 0) throw new HttpError("الكتاب متوفر الآن، تقدر تطلبه مباشرة", 409);
+    let title = r.book_title;
+    if (r.book_id) {
+      const b = await t.one<{ title: string; stock: number }>("SELECT title,stock FROM asala_books WHERE id=? AND visible=1", [r.book_id]);
+      if (!b) throw new HttpError("الكتاب غير موجود", 404);
+      if (b.stock > 0) throw new HttpError("الكتاب متوفر الآن، تقدر تطلبه مباشرة", 409);
+      title = b.title;
+    }
+    if (!title) throw new HttpError("اكتب اسم الكتاب اللي تبيه");
+    if (r.discount_code && !(await findCode(t, r.discount_code))) throw new HttpError("كود الخصم غير صحيح أو منتهي");
     const n = await t.one<{ n: number }>("SELECT COALESCE(MAX(id),0)+1 n FROM asala_reservations");
     const code = `R-${100 + n!.n}`;
-    await t.run("INSERT INTO asala_reservations(code,book_id,name,phone,city,qty,created_at) VALUES(?,?,?,?,?,?,?)", [code, r.book_id, r.name, r.phone, r.city, r.qty, now()]);
-    await notify("reservation", `حجز جديد ${code}: ${r.name} يبي «${b.title}» × ${r.qty}`, "/admin/reservations", t);
+    await t.run("INSERT INTO asala_reservations(code,book_id,book_title,name,phone,city,qty,discount_code,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
+      [code, r.book_id ?? null, title, r.name, r.phone, r.city, r.qty, r.discount_code || null, now()]);
+    await notify("reservation", `حجز جديد ${code}: ${r.name} يبي «${title}» × ${r.qty}`, "/admin/reservations", t);
     return code;
   });
 }

@@ -21,6 +21,8 @@ export const getContest = unstable_cache(
 export const getBookImages = unstable_cache(
   (bookId: number) => all<{ image_id: number }>("SELECT image_id FROM asala_book_images WHERE book_id=? ORDER BY sort,id", [bookId]), ["asala-book-images"], opts);
 
+export const getCities = async () => (await all<{ city: string }>("SELECT city FROM asala_shipping_zones WHERE active=1 ORDER BY id")).map((r) => r.city);
+
 export async function getBook(slug: string) {
   return (await getBooks()).find((b) => b.slug === slug);
 }

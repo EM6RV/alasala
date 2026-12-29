@@ -20,7 +20,10 @@ async function listOrders(url: URL) {
     FROM asala_orders o ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY o.id DESC LIMIT 1000`, args);
 }
 
-const convert = z.object({ city: z.string().min(1, "اختار المدينة"), area: z.string().max(120).default("") });
+const convert = z.object({
+  city: z.string().min(1, "اختار المدينة"), area: z.string().max(120).default(""),
+  book_id: z.number().int().positive().optional(), code: z.string().max(30).default(""), shipping: z.number().min(0).max(10000).optional(),
+});
 
 export const orderRoutes: Routes = {
   "GET orders": async ({ url }) => ({
@@ -49,16 +52,26 @@ export const orderRoutes: Routes = {
   },
 
   "GET reservations": async () => ({
-    reservations: await all(`SELECT r.*, b.title, b.stock, o.code order_code FROM asala_reservations r LEFT JOIN asala_books b ON b.id=r.book_id
-      LEFT JOIN asala_orders o ON o.id=r.order_id ORDER BY r.status='converted', r.id DESC`),
+    reservations: await all(`SELECT r.*, COALESCE(b.title, r.book_title) title, b.stock, b.price_usd, o.code order_code,
+      d.kind discount_kind, d.value discount_value, z.price zone_price
+      FROM asala_reservations r LEFT JOIN asala_books b ON b.id=r.book_id LEFT JOIN asala_orders o ON o.id=r.order_id
+      LEFT JOIN asala_discount_codes d ON d.code=r.discount_code AND d.active=1 AND (d.expires_at IS NULL OR d.expires_at='' OR d.expires_at>=date('now')) AND (d.max_uses IS NULL OR d.used<d.max_uses)
+      LEFT JOIN asala_shipping_zones z ON z.city=r.city
+      ORDER BY r.status IN ('converted','declined'), r.id DESC`),
+    books: await all("SELECT id,title,stock,price_usd FROM asala_books ORDER BY title"),
     cities: (await all<{ city: string }>("SELECT city FROM asala_shipping_zones WHERE active=1 ORDER BY id")).map((r) => r.city),
   }),
+  "POST reservations/:id/status": async ({ id, body }) => {
+    const { status } = await body(z.object({ status: z.enum(["notified", "declined", "waiting"]) }));
+    await run("UPDATE asala_reservations SET status=?, notified_at=? WHERE id=? AND status!='converted'", [status, now(), id]);
+    return { ok: true };
+  },
   // يحدّث الحالة ويجهّز روابط واتساب (الإرسال نفسه يتم من واتساب)
   "POST reservations/notify": async ({ body }) => {
     const { ids } = await body(z.object({ ids: z.array(z.number().int()).optional() }));
     const rows = (await all<{ id: number; name: string; phone: string; title: string; qty: number; code: string }>(
       `SELECT r.id,r.name,r.phone,r.qty,r.code,b.title FROM asala_reservations r JOIN asala_books b ON b.id=r.book_id
-       WHERE r.status!='converted' AND b.stock>0 ${ids ? "" : "AND r.status='waiting'"}`)).filter((r) => !ids || ids.includes(r.id));
+       WHERE r.status NOT IN ('converted','declined') AND b.stock>0 ${ids ? "" : "AND r.status='waiting'"}`)).filter((r) => !ids || ids.includes(r.id));
     if (!rows.length) throw new HttpError("ما فيش حجوزات كتابها متوفر. زيد المخزون أولًا");
     for (const r of rows) await run("UPDATE asala_reservations SET status='notified', notified_at=? WHERE id=?", [now(), r.id]);
     return {
@@ -69,13 +82,15 @@ export const orderRoutes: Routes = {
     };
   },
   "POST reservations/:id/convert": async ({ id, body }) => {
-    const { city, area } = await body(convert);
+    const { city, area, book_id, code, shipping } = await body(convert);
     const order = await tx(async (t) => {
-      const r = await t.one<{ name: string; phone: string; book_id: number; qty: number; status: string; code: string }>("SELECT * FROM asala_reservations WHERE id=?", [id]);
+      const r = await t.one<{ name: string; phone: string; book_id: number | null; qty: number; status: string; code: string }>("SELECT * FROM asala_reservations WHERE id=?", [id]);
       if (!r) throw new HttpError("الحجز غير موجود", 404);
       if (r.status === "converted") throw new HttpError("الحجز تحوّل من قبل", 409);
-      const input = zOrder.parse({ name: r.name, phone: r.phone, city, area, notes: `من الحجز ${r.code}`, items: [{ id: r.book_id, qty: r.qty }] });
-      const o = await createOrderIn(t, input);
+      const bookId = r.book_id ?? book_id;
+      if (!bookId) throw new HttpError("اختار الكتاب من القائمة (أضفه أولًا لو جديد)");
+      const input = zOrder.parse({ name: r.name, phone: r.phone, city, area, code, notes: `من الحجز ${r.code}`, items: [{ id: bookId, qty: r.qty }] });
+      const o = await createOrderIn(t, input, { shipping });
       await t.run("UPDATE asala_reservations SET status='converted', order_id=?, city=? WHERE id=?", [o.id, city, id]);
       return o;
     });

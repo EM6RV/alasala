@@ -9,7 +9,7 @@ import { useStore } from "./store";
 
 interface Quote {
   rate: number; subtotal: number; discount: number; shipping: number; shippingKnown: boolean; total: number; code: string | null;
-  lines: { id: number; slug: string; title: string; qty: number; stock: number; price_usd: number; price_lyd: number; line: number; cover: number | null }[];
+  lines: { id: number; slug: string; title: string; qty: number; max: number; short: boolean; price_usd: number; price_lyd: number; line: number; cover: number | null }[];
 }
 interface Done {
   code: string; total: number; discount: number; shipping: number; shippingKnown: boolean; discountCode: string | null;
@@ -112,11 +112,11 @@ export function Checkout({ zones, whatsapp }: { zones: { city: string; price: nu
               <div className="min-w-0 flex-1">
                 <Link href={`/book/${l.slug}`} className="block truncate font-semibold">{l.title}</Link>
                 <p className="text-sm">{money(l.price_lyd)}</p>
-                {l.stock < l.qty && <p className="text-sm font-bold text-stamp">{l.stock ? `المتوفر ${l.stock} بس` : "نفد، احذفه من السلة"}</p>}
+                {l.short && <p className="text-sm font-bold text-stamp">{l.max ? "الكمية المطلوبة غير متوفرة، نقّصها" : "نفد، احذفه من السلة"}</p>}
                 <div className="mt-1 flex flex-wrap items-center">
                   <button className="min-h-11 min-w-11 rounded border border-line" aria-label="أنقص" onClick={() => setQty(l.id, l.qty - 1)}>−</button>
                   <span className="w-9 text-center font-bold">{l.qty}</span>
-                  <button className="min-h-11 min-w-11 rounded border border-line" aria-label="زيد" disabled={l.qty >= Math.min(9, l.stock)} onClick={() => setQty(l.id, l.qty + 1)}>+</button>
+                  <button className="min-h-11 min-w-11 rounded border border-line" aria-label="زيد" disabled={l.qty >= l.max} onClick={() => setQty(l.id, l.qty + 1)}>+</button>
                   <button className="mr-auto min-h-11 px-3 text-sm text-stamp underline" onClick={() => setQty(l.id, 0)}>حذف</button>
                 </div>
               </div>

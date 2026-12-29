@@ -1,18 +1,26 @@
 "use client";
 import { useState } from "react";
-import { lyd, num, usd } from "@/lib/money";
+import { lyd, num, round2, toLyd, usd } from "@/lib/money";
 import { fmtDate, fmtDateTime, RES_STATUS, STATUS, waLink, SOURCES } from "@/lib/util";
 import { Bars, Chart } from "./Chart";
-import { api, Head, Kpi, Loading, PeriodTabs, Sheet, Switch, useAction, useData } from "./ui";
+import { api, Head, Kpi, Loading, PeriodTabs, Sheet, Switch, useAction, useAdmin, useData } from "./ui";
 
-interface Res { id: number; code: string; name: string; phone: string; city: string; qty: number; status: string; created_at: string; title: string; stock: number; order_code: string | null }
+interface Res {
+  id: number; code: string; name: string; phone: string; city: string; qty: number; status: string; created_at: string; order_code: string | null;
+  book_id: number | null; title: string; stock: number | null; price_usd: number | null;
+  discount_code: string | null; discount_kind: string | null; discount_value: number | null; zone_price: number | null;
+}
+interface ResBook { id: number; title: string; stock: number; price_usd: number }
 type Msg = { name: string; code: string; link: string };
 
 export function Reservations() {
-  const { data, error, reload } = useData<{ reservations: Res[]; cities: string[] }>("reservations");
+  const { data, error, reload } = useData<{ reservations: Res[]; books: ResBook[]; cities: string[] }>("reservations");
   const act = useAction();
   const [messages, setMessages] = useState<Msg[] | null>(null);
   const [conv, setConv] = useState<Res | null>(null);
+  const [contact, setContact] = useState<Res | null>(null);
+  const { badges } = useAdmin();
+  const rate = badges?.rate ?? 0;
   const waiting = data?.reservations.filter((r) => r.status === "waiting").length ?? 0;
   const notify = async (ids?: number[]) => {
     const r = await act(() => api<{ messages: Msg[] }>("reservations/notify", "POST", { ids }), "الرسائل جاهزة");
@@ -33,13 +41,13 @@ export function Reservations() {
               <tr key={r.id}>
                 <td data-label="الرقم"><bdi>{r.code}</bdi></td>
                 <td data-label="العميل"><span>{r.name} <bdi dir="ltr">{r.phone}</bdi><span className="block text-xs">{r.city || "—"} · {fmtDateTime(r.created_at)}</span></span></td>
-                <td data-label="الكتاب"><span>{r.title}<span className="block text-xs">المخزون {r.stock}</span></span></td>
+                <td data-label="الكتاب"><span>{r.title}<span className="block text-xs">{r.book_id ? `المخزون ${r.stock}` : "كتاب مطلوب بالاسم"}{r.discount_code && ` · كود ${r.discount_code}`}</span></span></td>
                 <td data-label="الكمية">{r.qty}</td>
                 <td data-label="الحالة"><span className={`badge badge-${r.status}`}>{RES_STATUS[r.status]}</span></td>
                 <td>{r.status === "converted" ? <span>طلب #{r.order_code}</span> : (
                   <div className="flex w-full flex-wrap gap-2">
-                    <button className="btn btn-line flex-1 !px-3 text-sm" disabled={r.stock <= 0} onClick={() => notify([r.id])}>{r.status === "notified" ? "أعد الإبلاغ" : "أبلغ"}</button>
-                    <button className="btn btn-brown flex-1 !px-3 text-sm" disabled={r.stock < r.qty} onClick={() => setConv(r)}>حوّل لطلب</button>
+                    <button className="btn btn-gold flex-1 !px-3 text-sm" onClick={() => setContact(r)}>تواصل</button>
+                    <button className="btn btn-brown flex-1 !px-3 text-sm" disabled={!!r.book_id && (r.stock ?? 0) < r.qty} onClick={() => setConv(r)}>حوّل لطلب</button>
                   </div>
                 )}</td>
               </tr>
@@ -53,14 +61,23 @@ export function Reservations() {
           <div className="flex flex-col gap-2">{messages.map((m) => <a key={m.code} className="btn btn-brown" href={m.link} target="_blank" rel="noopener">{m.name} — {m.code}</a>)}</div>
         </Sheet>
       )}
+      {contact && <Contact r={contact} rate={rate} onClose={() => setContact(null)} onDone={() => { setContact(null); reload(); }} />}
       {conv && (
         <Sheet title={`تحويل ${conv.code} لطلب`} onClose={() => setConv(null)}>
           <form className="flex flex-col gap-3" onSubmit={async (e) => {
             e.preventDefault();
-            const f = Object.fromEntries(new FormData(e.currentTarget));
-            const r = await act(() => api<{ code: string }>(`reservations/${conv.id}/convert`, "POST", f), "تم إنشاء الطلب");
+            const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+            const body = { city: f.city, area: f.area, code: f.code, book_id: f.book_id ? Number(f.book_id) : undefined, shipping: f.shipping ? Number(f.shipping) : undefined };
+            const r = await act(() => api<{ code: string }>(`reservations/${conv.id}/convert`, "POST", body), "تم إنشاء الطلب");
             if (r) { setConv(null); reload(); }
           }}>
+            {!conv.book_id && (
+              <label className="label">الكتاب المطلوب: {conv.title}
+                <select name="book_id" required className="field"><option value="">اختار من كتبك</option>{data?.books.map((b) => <option key={b.id} value={b.id}>{b.title} (المخزون {b.stock})</option>)}</select>
+              </label>
+            )}
+            <label className="label">كود الخصم<input name="code" className="field uppercase" dir="ltr" defaultValue={conv.discount_code ?? ""} /></label>
+            <label className="label">سعر التوصيل المتفق عليه (د.ل)<input name="shipping" type="number" step="0.01" min="0" className="field" placeholder="سعر المدينة" /></label>
             <label className="label">المدينة<select name="city" required className="field" defaultValue={data?.cities.includes(conv.city) ? conv.city : ""}><option value="">اختار</option>{data?.cities.map((c) => <option key={c}>{c}</option>)}</select></label>
             <label className="label">الحي<input name="area" className="field" /></label>
             <button className="btn btn-brown">أنشئ الطلب</button>
@@ -68,6 +85,35 @@ export function Reservations() {
         </Sheet>
       )}
     </>
+  );
+}
+
+function Contact({ r, rate, onClose, onDone }: { r: Res; rate: number; onClose: () => void; onDone: () => void }) {
+  const act = useAction();
+  const [price, setPrice] = useState(r.price_usd ? String(toLyd(r.price_usd, rate)) : "");
+  const [ship, setShip] = useState(r.zone_price != null ? String(r.zone_price) : "");
+  const books = (Number(price) || 0) * r.qty;
+  const off = !r.discount_value ? 0 : Math.min(books, r.discount_kind === "pct" ? round2((books * r.discount_value) / 100) : toLyd(r.discount_value, rate));
+  const total = round2(books - off + (Number(ship) || 0));
+  const hello = `مرحبا ${r.name}، بخصوص حجزك رقم ${r.code} لكتاب «${r.title}» (الكمية ${r.qty}):`;
+  const details = [price && `سعر الكتب: ${lyd(books)}`, off > 0 && `خصم ${r.discount_code}: ${lyd(off)}`, ship !== "" && `التوصيل${r.city ? ` إلى ${r.city}` : ""}: ${lyd(Number(ship))}`,
+    price && `الإجمالي: ${lyd(total)}`].filter(Boolean).join("\n");
+  const send = (status: "notified" | "declined", text: string, label: string, style: string) => (
+    <a className={`btn ${style}`} target="_blank" rel="noopener" href={waLink(r.phone, `${hello}\n${text}`)}
+      onClick={async () => { await act(() => api(`reservations/${r.id}/status`, "POST", { status })); onDone(); }}>{label}</a>
+  );
+  return (
+    <Sheet title={`تواصل مع ${r.name}`} onClose={onClose}>
+      <div className="flex flex-col gap-3">
+        <p><bdi dir="ltr">{r.phone}</bdi> — {r.city || "بدون مدينة"}<br />{r.title} × {r.qty}</p>
+        <label className="label">سعر النسخة (د.ل)<input type="number" step="0.01" min="0" className="field" value={price} onChange={(e) => setPrice(e.target.value)} /></label>
+        <label className="label">سعر التوصيل (د.ل)<input type="number" step="0.01" min="0" className="field" value={ship} onChange={(e) => setShip(e.target.value)} /></label>
+        {price && <p className="rounded bg-paper p-2 font-bold">الإجمالي: {lyd(total)}{off > 0 && ` (بعد خصم ${lyd(off)})`}</p>}
+        {send("notified", `الكتاب متوفر.\n${details}\nتحب نأكد الطلب؟`, "متوفر — أرسل واتساب", "btn-brown")}
+        {send("notified", `نقدر نوفره لك.\n${details}\nتحب نطلبه؟`, "نقدر نوفره — أرسل واتساب", "btn-line")}
+        {send("declined", "نعتذر منك، ما نقدرش نوفره حاليًا.", "غير متوفر — أرسل اعتذار", "btn-stamp")}
+      </div>
+    </Sheet>
   );
 }
 

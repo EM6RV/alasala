@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Grid, BookCard } from "@/components/BookCard";
 import { Price } from "@/components/store";
+import { RequestBanner } from "@/components/RequestBanner";
 import { Shelf } from "@/components/Shelf";
 import { Ticket } from "@/components/Ticket";
 import { imgSrc } from "@/lib/content";
@@ -62,6 +63,8 @@ export default async function Home() {
         </div>
         {available.length ? <div className="row-scroll">{available.map((b) => <BookCard key={b.id} book={b} />)}</div> : <Grid books={[]} />}
       </section>
+
+      <section className="wrap pt-2"><RequestBanner /></section>
 
       {contest && <section className="wrap reveal pt-10 sm:pt-14"><Ticket contest={contest} kicker={site.contestKicker} image={booksImg} /></section>}
 

@@ -17,7 +17,7 @@ export function BookCard({ book }: { book: Book }) {
       </div>
       <div className="mt-2 flex flex-col items-stretch gap-1 text-center sm:mt-3 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
         <span className="font-head text-2xl font-bold text-brown"><Price value={book.price_usd} /></span>
-        <AddButton id={book.id} stock={book.stock} slug={book.slug} />
+        <AddButton id={book.id} available={book.stock > 0} slug={book.slug} />
       </div>
     </article>
   );

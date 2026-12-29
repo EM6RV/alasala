@@ -12,7 +12,7 @@ export async function POST(req: Request) {
     return Response.json({
       rate: q.rate, subtotal: q.subtotal, discount: q.discount, shipping: q.shipping, shippingKnown: q.shippingKnown, total: q.total,
       code: q.code?.code ?? null,
-      lines: q.lines.map((l) => ({ id: l.id, slug: l.slug, title: l.title, qty: l.qty, stock: l.stock, price_usd: l.price_usd, price_lyd: l.price_lyd, line: l.line, cover: l.cover_image_id })),
+      lines: q.lines.map((l) => ({ id: l.id, slug: l.slug, title: l.title, qty: l.qty, max: Math.max(0, Math.min(9, l.stock)), short: l.stock < l.qty, price_usd: l.price_usd, price_lyd: l.price_lyd, line: l.line, cover: l.cover_image_id })),
     });
   } catch (e) {
     return handleError(e);
